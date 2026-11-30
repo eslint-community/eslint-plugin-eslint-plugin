@@ -17,7 +17,7 @@ const rule: Rule.RuleModule = {
     docs: {
       recommended: false,
       description:
-        'require suggestions to have different `messageId` than their parent report',
+        'Require suggestions to have different `messageId` than their parent report',
       category: 'Rules',
       url: 'https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/HEAD/docs/rules/no-matching-violation-suggest-message-ids.md',
     },
