@@ -36,6 +36,20 @@ const ruleTester = new RuleTester({
 ruleTester.run('no-unused-placeholders', rule, {
   valid: [
     `
+      module.exports = {
+        create(context) {
+          const map = { name: 'foo' };
+          map.name = 'bar';
+          const key = map.name;
+          context.report({
+            node,
+            message: 'Hello {{bar}}',
+            data: { [key]: 'World' }
+          });
+        }
+      };
+    `,
+    `
           module.exports = {
             create(context) {
               context.report({

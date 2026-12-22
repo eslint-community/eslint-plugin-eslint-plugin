@@ -9,7 +9,7 @@ import type { Node } from 'estree';
 import {
   collectReportViolationAndSuggestionData,
   getContextIdentifiers,
-  getKeyName,
+  getPlaceholderKeyName,
   getMessageIdNodeById,
   getMessagesNode,
   getReportInfo,
@@ -117,7 +117,8 @@ const rule: Rule.RuleModule = {
                 const matchingProperty =
                   data &&
                   data.properties.find(
-                    (prop) => getKeyName(prop, scope) === match![1],
+                    (prop) =>
+                      getPlaceholderKeyName(prop, sourceCode) === match![1],
                   );
 
                 if (!matchingProperty) {
