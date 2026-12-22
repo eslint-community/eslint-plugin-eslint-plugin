@@ -117,7 +117,7 @@ const rule: Rule.RuleModule = {
               }
 
               data.properties.forEach((prop) => {
-                const key = getKeyName(prop);
+                const key = getKeyName(prop, scope);
                 if (key && !placeholdersInMessage.has(key)) {
                   context.report({
                     node: prop,

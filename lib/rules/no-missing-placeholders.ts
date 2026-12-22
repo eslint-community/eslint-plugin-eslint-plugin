@@ -117,7 +117,7 @@ const rule: Rule.RuleModule = {
                 const matchingProperty =
                   data &&
                   data.properties.find(
-                    (prop) => getKeyName(prop) === match![1],
+                    (prop) => getKeyName(prop, scope) === match![1],
                   );
 
                 if (!matchingProperty) {
