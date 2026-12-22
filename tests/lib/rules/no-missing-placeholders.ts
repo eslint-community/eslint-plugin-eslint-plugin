@@ -39,6 +39,18 @@ ruleTester.run('no-missing-placeholders', rule, {
     `
       module.exports = {
         create(context) {
+          const key = 0;
+          context.report({
+            node,
+            message: 'Hello {{0}}',
+            data: { [key]: 'World' }
+          });
+        }
+      };
+    `,
+    `
+      module.exports = {
+        create(context) {
           const key = 'name';
           context.report({
             node,

@@ -776,8 +776,9 @@ export function getPlaceholderKeyName(
 
     const { init } = def.node;
     if (init?.type !== 'Identifier') {
-      return init?.type === 'Literal' && typeof init.value === 'string'
-        ? init.value
+      return init?.type === 'Literal' &&
+        (typeof init.value === 'string' || typeof init.value === 'number')
+        ? String(init.value)
         : null;
     }
     key = init;
