@@ -237,6 +237,36 @@ ruleTester.run('no-unused-placeholders', rule, {
       code: `
         module.exports = {
           create(context) {
+            const key = '';
+            context.report({
+              node,
+              message: 'Hello',
+              data: { [key]: 'World' }
+            });
+          }
+        };
+      `,
+      errors: [error('')],
+    },
+    {
+      code: `
+        module.exports = {
+          create(context) {
+            const key = -1;
+            context.report({
+              node,
+              message: 'Hello',
+              data: { [key]: 'World' }
+            });
+          }
+        };
+      `,
+      errors: [error('-1')],
+    },
+    {
+      code: `
+        module.exports = {
+          create(context) {
             const key = 'name';
             context.report({
               node,

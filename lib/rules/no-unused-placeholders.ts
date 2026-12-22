@@ -118,7 +118,7 @@ const rule: Rule.RuleModule = {
 
               data.properties.forEach((prop) => {
                 const key = getPlaceholderKeyName(prop, sourceCode);
-                if (key && !placeholdersInMessage.has(key)) {
+                if (key !== null && !placeholdersInMessage.has(key)) {
                   context.report({
                     node: prop,
                     messageId: 'placeholderUnused',
