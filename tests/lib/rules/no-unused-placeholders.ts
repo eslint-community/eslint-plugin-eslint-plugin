@@ -36,6 +36,20 @@ const ruleTester = new RuleTester({
 ruleTester.run('no-unused-placeholders', rule, {
   valid: [
     `
+      module.exports = {
+        create(context) {
+          const map = { name: 'foo' };
+          map.name = 'bar';
+          const key = map.name;
+          context.report({
+            node,
+            message: 'Hello {{bar}}',
+            data: { [key]: 'World' }
+          });
+        }
+      };
+    `,
+    `
           module.exports = {
             create(context) {
               context.report({
@@ -204,6 +218,66 @@ ruleTester.run('no-unused-placeholders', rule, {
   ],
 
   invalid: [
+    {
+      code: `
+        module.exports = {
+          create(context) {
+            const key = 0;
+            context.report({
+              node,
+              message: 'Hello',
+              data: { [key]: 'World' }
+            });
+          }
+        };
+      `,
+      errors: [error('0')],
+    },
+    {
+      code: `
+        module.exports = {
+          create(context) {
+            const key = '';
+            context.report({
+              node,
+              message: 'Hello',
+              data: { [key]: 'World' }
+            });
+          }
+        };
+      `,
+      errors: [error('')],
+    },
+    {
+      code: `
+        module.exports = {
+          create(context) {
+            const key = -1;
+            context.report({
+              node,
+              message: 'Hello',
+              data: { [key]: 'World' }
+            });
+          }
+        };
+      `,
+      errors: [error('-1')],
+    },
+    {
+      code: `
+        module.exports = {
+          create(context) {
+            const key = 'name';
+            context.report({
+              node,
+              message: 'Hello',
+              data: { [key]: 'World' }
+            });
+          }
+        };
+      `,
+      errors: [error('name')],
+    },
     {
       code: `
         module.exports = {

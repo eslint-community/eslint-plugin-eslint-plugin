@@ -9,7 +9,7 @@ import type { Node } from 'estree';
 import {
   collectReportViolationAndSuggestionData,
   getContextIdentifiers,
-  getKeyName,
+  getPlaceholderKeyName,
   getMessageIdNodeById,
   getMessagesNode,
   getReportInfo,
@@ -117,8 +117,8 @@ const rule: Rule.RuleModule = {
               }
 
               data.properties.forEach((prop) => {
-                const key = getKeyName(prop);
-                if (key && !placeholdersInMessage.has(key)) {
+                const key = getPlaceholderKeyName(prop, sourceCode);
+                if (key !== null && !placeholdersInMessage.has(key)) {
                   context.report({
                     node: prop,
                     messageId: 'placeholderUnused',

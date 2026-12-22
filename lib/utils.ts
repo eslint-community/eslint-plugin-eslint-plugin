@@ -742,6 +742,60 @@ export function getKeyName(
 }
 
 /**
+ * Resolve computed placeholder identifiers only through simple const bindings.
+ * Member reads can change after initialization, even on a const object.
+ * @param property The report data property.
+ * @param sourceCode The current source file.
+ * @returns The static key name, if known.
+ */
+export function getPlaceholderKeyName(
+  property: Property | SpreadElement,
+  sourceCode: SourceCode,
+): string | null {
+  if (
+    property.type !== 'Property' ||
+    !property.computed ||
+    property.key.type !== 'Identifier'
+  ) {
+    return getKeyName(property);
+  }
+
+  const seen = new Set<Identifier>();
+  let key = property.key;
+  while (!seen.has(key)) {
+    seen.add(key);
+    const variable = findVariable(sourceCode.getScope(key), key);
+    const def = variable?.defs[0];
+    if (
+      def?.type !== 'Variable' ||
+      def.parent.kind !== 'const' ||
+      def.node.id.type !== 'Identifier'
+    ) {
+      return null;
+    }
+
+    const { init } = def.node;
+    if (init?.type !== 'Identifier') {
+      if (
+        init?.type === 'UnaryExpression' &&
+        (init.operator === '-' || init.operator === '+') &&
+        init.argument.type === 'Literal' &&
+        typeof init.argument.value === 'number'
+      ) {
+        const value = init.argument.value;
+        return String(init.operator === '-' ? -value : value);
+      }
+      return init?.type === 'Literal' &&
+        (typeof init.value === 'string' || typeof init.value === 'number')
+        ? String(init.value)
+        : null;
+    }
+    key = init;
+  }
+  return null;
+}
+
+/**
  * Extracts the body of a function if the given node is a function
  *
  * @param node

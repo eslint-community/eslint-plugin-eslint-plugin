@@ -39,6 +39,42 @@ ruleTester.run('no-missing-placeholders', rule, {
     `
       module.exports = {
         create(context) {
+          const key = 0;
+          context.report({
+            node,
+            message: 'Hello {{0}}',
+            data: { [key]: 'World' }
+          });
+        }
+      };
+    `,
+    `
+      module.exports = {
+        create(context) {
+          const key = -1;
+          context.report({
+            node,
+            message: 'Hello {{-1}}',
+            data: { [key]: 'World' }
+          });
+        }
+      };
+    `,
+    `
+      module.exports = {
+        create(context) {
+          const key = 'name';
+          context.report({
+            node,
+            message: 'Hello {{name}}',
+            data: { [key]: 'World' }
+          });
+        }
+      };
+    `,
+    `
+      module.exports = {
+        create(context) {
           context.report({
             node,
             message: 'foo bar'
@@ -230,6 +266,40 @@ ruleTester.run('no-missing-placeholders', rule, {
   ],
 
   invalid: [
+    {
+      code: `
+        module.exports = {
+          create(context) {
+            const map = { name: 'foo' };
+            map.name = 'bar';
+            const key = map.name;
+            context.report({
+              node,
+              message: 'Hello {{foo}}',
+              data: { [key]: 'World' }
+            });
+          }
+        };
+      `,
+      errors: [error('foo', 'ObjectExpression')],
+    },
+    {
+      code: `
+        const outer = 'name';
+        const key = outer;
+        module.exports = {
+          create(context) {
+            const outer = 'other';
+            context.report({
+              node,
+              message: 'Hello {{other}}',
+              data: { [key]: 'World' }
+            });
+          }
+        };
+      `,
+      errors: [error('other', 'ObjectExpression')],
+    },
     {
       code: `
         module.exports = {
