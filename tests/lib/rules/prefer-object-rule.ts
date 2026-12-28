@@ -125,6 +125,113 @@ ruleTester.run('prefer-object-rule', rule, {
         },
       ],
     },
+    // function declarations that are exported separately
+    {
+      code: `
+        function create(context) {
+          return { Program() { context.report() } };
+        }
+        module.exports = create;
+      `,
+      output: `
+        const create = {create(context) {
+          return { Program() { context.report() } };
+        }};
+        module.exports = create;
+      `,
+      errors: [
+        {
+          messageId: 'preferObject',
+          line: 2,
+          column: 9,
+          endLine: 4,
+          endColumn: 10,
+        },
+      ],
+    },
+    {
+      code: `
+        function rule(context) {
+          return { Program() { context.report() } };
+        }
+        export default rule;
+      `,
+      output: `
+        const rule = {create(context) {
+          return { Program() { context.report() } };
+        }};
+        export default rule;
+      `,
+      languageOptions: { sourceType: 'module' },
+      errors: [
+        {
+          messageId: 'preferObject',
+          line: 2,
+          column: 9,
+          endLine: 4,
+          endColumn: 10,
+        },
+      ],
+    },
+    {
+      // No autofix because `const` is not hoisted
+      code: `
+        module.exports = create;
+        function create(context) {
+          return { Program() { context.report() } };
+        }
+      `,
+      output: null,
+      errors: [
+        {
+          messageId: 'preferObject',
+          line: 3,
+          column: 9,
+          endLine: 5,
+          endColumn: 10,
+        },
+      ],
+    },
+    {
+      // No autofix because `const` can't be declared twice
+      code: `
+        function create(context) {
+          return { Program() { context.report() } };
+        }
+        var create;
+        module.exports = create;
+      `,
+      output: null,
+      errors: [
+        {
+          messageId: 'preferObject',
+          line: 2,
+          column: 9,
+          endLine: 4,
+          endColumn: 10,
+        },
+      ],
+    },
+    {
+      // No autofix because the function is also called
+      code: `
+        function create(context) {
+          return { Program() { context.report() } };
+        }
+        module.exports = create;
+        const visitor = create({});
+      `,
+      output: null,
+      errors: [
+        {
+          messageId: 'preferObject',
+          line: 2,
+          column: 9,
+          endLine: 4,
+          endColumn: 10,
+        },
+      ],
+    },
     {
       code: `
         module.exports = (context) => {

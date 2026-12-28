@@ -2,7 +2,13 @@
  * @author Brad Zacher <https://github.com/bradzacher>
  */
 import type { Rule, SourceCode } from 'eslint';
-import type { AssignmentExpression, Expression, Node, Program } from 'estree';
+import type {
+  AssignmentExpression,
+  Expression,
+  FunctionDeclaration,
+  Node,
+  Program,
+} from 'estree';
 
 import { getRuleInfo } from '../utils.ts';
 
@@ -179,6 +185,21 @@ function buildMetaPrefix(fix: MetaFix, sourceCode: SourceCode): string {
   return '';
 }
 
+// A declaration that is exported separately has to become a `const`. That is only
+// safe if it is declared once, and the export is the only place it is used and
+// comes after it.
+function canConvertToConst(
+  node: FunctionDeclaration,
+  sourceCode: SourceCode,
+): boolean {
+  const { defs, references } = sourceCode.getDeclaredVariables!(node)[0];
+  return (
+    defs.length === 1 &&
+    references.length === 1 &&
+    references[0].identifier.range![0] > node.range![1]
+  );
+}
+
 // ------------------------------------------------------------------------------
 // Rule Definition
 // ------------------------------------------------------------------------------
@@ -218,6 +239,14 @@ const rule: Rule.RuleModule = {
           node: ruleInfo.create,
           messageId: 'preferObject',
           *fix(fixer) {
+            const declaration = sourceCode.ast.body.find(
+              (statement): statement is FunctionDeclaration =>
+                statement === ruleInfo.create,
+            );
+            if (declaration && !canConvertToConst(declaration, sourceCode)) {
+              return;
+            }
+
             // note - we intentionally don't worry about formatting here, as otherwise we have
             //        to indent the function correctly
             if (
@@ -237,9 +266,12 @@ const rule: Rule.RuleModule = {
 
               yield fixer.replaceTextRange(
                 [ruleInfo.create.range[0], openParenToken.range[0]],
-                `{${metaPrefix}create`,
+                `${declaration ? `const ${declaration.id.name} = ` : ''}{${metaPrefix}create`,
               );
-              yield fixer.insertTextAfter(ruleInfo.create, '}');
+              yield fixer.insertTextAfter(
+                ruleInfo.create,
+                declaration ? '};' : '}',
+              );
             } else if (ruleInfo.create.type === 'ArrowFunctionExpression') {
               yield fixer.insertTextBefore(
                 ruleInfo.create,
