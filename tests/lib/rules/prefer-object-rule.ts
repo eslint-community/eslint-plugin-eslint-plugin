@@ -193,6 +193,26 @@ ruleTester.run('prefer-object-rule', rule, {
       ],
     },
     {
+      // No autofix because `const` can't be declared twice
+      code: `
+        function create(context) {
+          return { Program() { context.report() } };
+        }
+        var create;
+        module.exports = create;
+      `,
+      output: null,
+      errors: [
+        {
+          messageId: 'preferObject',
+          line: 2,
+          column: 9,
+          endLine: 4,
+          endColumn: 10,
+        },
+      ],
+    },
+    {
       // No autofix because the function is also called
       code: `
         function create(context) {

@@ -186,13 +186,15 @@ function buildMetaPrefix(fix: MetaFix, sourceCode: SourceCode): string {
 }
 
 // A declaration that is exported separately has to become a `const`. That is only
-// safe if the export is the only place it is used, and comes after it.
+// safe if it is declared once, and the export is the only place it is used and
+// comes after it.
 function canConvertToConst(
   node: FunctionDeclaration,
   sourceCode: SourceCode,
 ): boolean {
-  const { references } = sourceCode.getDeclaredVariables!(node)[0];
+  const { defs, references } = sourceCode.getDeclaredVariables!(node)[0];
   return (
+    defs.length === 1 &&
     references.length === 1 &&
     references[0].identifier.range![0] > node.range![1]
   );
