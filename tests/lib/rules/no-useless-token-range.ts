@@ -102,6 +102,16 @@ ruleTester.run('no-useless-token-range', rule, {
         }
       };
     `,
+    // Reassigned variable.
+    `
+      module.exports = {
+        create(context) {
+          let sourceCode = context.sourceCode;
+          sourceCode = somethingElse;
+          sourceCode.getFirstToken(foo).range[0]
+        }
+      };
+    `,
   ],
 
   invalid: [

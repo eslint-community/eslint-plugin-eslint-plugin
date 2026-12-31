@@ -999,6 +999,7 @@ export function getReportInfo(
 /**
  * Gets the variables that a `context` identifier assigns the `SourceCode` object to.
  * Supports `foo = context.sourceCode`, `{ sourceCode: foo } = context` and `foo = context.getSourceCode()`.
+ * Ignores variables that are reassigned.
  * @param scopeManager
  * @param identifier An identifier referring to the rule's `context`.
  */
@@ -1045,11 +1046,12 @@ function getSourceCodeVariables(
     }
   }
 
-  return scopeManager
-    .getDeclaredVariables(declarator)
-    .filter((variable) =>
-      variable.identifiers.some((node) => targets.includes(node)),
-    );
+  return scopeManager.getDeclaredVariables(declarator).filter(
+    (variable) =>
+      variable.identifiers.some((node) => targets.includes(node)) &&
+      // A variable that is written again may no longer hold the `SourceCode` object.
+      variable.references.filter((ref) => ref.isWrite()).length === 1,
+  );
 }
 
 /**

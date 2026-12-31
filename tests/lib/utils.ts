@@ -2234,6 +2234,11 @@ describe('utils', () => {
       'module.exports = context => { const { report: sourceCode } = context; sourceCode; return {}; }': 0,
       'module.exports = context => { const { sourceCode: { text } } = context; text; return {}; }': 0,
       'module.exports = context => { const { text } = context.sourceCode; text; return {}; }': 0,
+      'module.exports = context => { let sc = context.sourceCode; sc; return {}; }': 2,
+      'module.exports = context => { let sc = context.sourceCode; sc = foo; sc; return {}; }': 0,
+      'module.exports = context => { let { sourceCode } = context; sourceCode = foo; sourceCode; return {}; }': 0,
+      'module.exports = context => { let sc = context.getSourceCode(); sc = foo; sc; return {}; }': 0,
+      'module.exports = context => { var sc = context.sourceCode; var sc = foo; sc; return {}; }': 0,
     };
 
     Object.keys(CASES).forEach((testSource) => {
