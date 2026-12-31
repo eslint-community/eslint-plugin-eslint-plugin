@@ -997,6 +997,62 @@ export function getReportInfo(
 }
 
 /**
+ * Gets the variables that a `context` identifier assigns the `SourceCode` object to.
+ * Supports `foo = context.sourceCode`, `{ sourceCode: foo } = context` and `foo = context.getSourceCode()`.
+ * @param scopeManager
+ * @param identifier An identifier referring to the rule's `context`.
+ */
+function getSourceCodeVariables(
+  scopeManager: Scope.ScopeManager,
+  identifier: Identifier,
+): Scope.Variable[] {
+  const { parent } = identifier;
+  let init: Node = identifier;
+
+  if (
+    parent.type === 'MemberExpression' &&
+    parent.object === identifier &&
+    !parent.computed &&
+    parent.property.type === 'Identifier'
+  ) {
+    if (parent.property.name === 'sourceCode') {
+      init = parent;
+    } else if (
+      parent.property.name === 'getSourceCode' &&
+      parent.parent.type === 'CallExpression' &&
+      parent.parent.callee === parent
+    ) {
+      init = parent.parent;
+    }
+  }
+
+  const declarator = init.parent;
+  if (declarator?.type !== 'VariableDeclarator' || declarator.init !== init) {
+    return [];
+  }
+
+  const targets: Node[] = [];
+  if (init !== identifier) {
+    targets.push(declarator.id);
+  } else if (declarator.id.type === 'ObjectPattern') {
+    for (const property of declarator.id.properties) {
+      if (
+        property.type === 'Property' &&
+        getKeyName(property) === 'sourceCode'
+      ) {
+        targets.push(property.value);
+      }
+    }
+  }
+
+  return scopeManager
+    .getDeclaredVariables(declarator)
+    .filter((variable) =>
+      variable.identifiers.some((node) => targets.includes(node)),
+    );
+}
+
+/**
  * Gets a set of all `sourceCode` identifiers.
  * @param scopeManager
  * @param ast The AST of the file. This must have `parent` properties.
@@ -1008,22 +1064,7 @@ export function getSourceCodeIdentifiers(
 ): Set<Identifier> {
   return new Set(
     [...getContextIdentifiers(scopeManager, ast)]
-      .filter(
-        (identifier) =>
-          identifier.parent &&
-          identifier.parent.type === 'MemberExpression' &&
-          identifier === identifier.parent.object &&
-          identifier.parent.property.type === 'Identifier' &&
-          identifier.parent.property.name === 'getSourceCode' &&
-          identifier.parent.parent.type === 'CallExpression' &&
-          identifier.parent === identifier.parent.parent.callee &&
-          identifier.parent.parent.parent.type === 'VariableDeclarator' &&
-          identifier.parent.parent === identifier.parent.parent.parent.init &&
-          identifier.parent.parent.parent.id.type === 'Identifier',
-      )
-      .flatMap((identifier) =>
-        scopeManager.getDeclaredVariables(identifier.parent.parent.parent),
-      )
+      .flatMap((identifier) => getSourceCodeVariables(scopeManager, identifier))
       .flatMap((variable) => variable.references)
       .map((ref) => ref.identifier),
   );
