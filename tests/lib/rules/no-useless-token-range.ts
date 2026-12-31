@@ -94,10 +94,53 @@ ruleTester.run('no-useless-token-range', rule, {
       'sourceCode.getLastToken(foo, { skip: 1 }).end',
     ].map(wrapRule),
     'module.exports = {};', // Not a rule.
+    `
+      module.exports = {
+        create(context) {
+          const { report: sourceCode } = context;
+          sourceCode.getFirstToken(foo).range[0]
+        }
+      };
+    `,
+    // Reassigned variable.
+    `
+      module.exports = {
+        create(context) {
+          let sourceCode = context.sourceCode;
+          sourceCode = somethingElse;
+          sourceCode.getFirstToken(foo).range[0]
+        }
+      };
+    `,
   ],
 
   invalid: [
     ...INVALID_CASES,
+    ...[
+      'const sourceCode = context.sourceCode;',
+      'const { sourceCode } = context;',
+      'const { report, sourceCode } = context;',
+    ].map((declaration) => ({
+      code: `
+        module.exports = {
+          create(context) {
+            ${declaration}
+            sourceCode.getFirstToken(foo).range[0]
+          }
+        };
+      `,
+      output: `
+        module.exports = {
+          create(context) {
+            ${declaration}
+            foo.range[0]
+          }
+        };
+      `,
+      errors: [
+        { message: "Use 'foo.range[0]' instead.", type: 'CallExpression' },
+      ],
+    })),
     {
       // `create` as variable.
       code: `

@@ -2223,6 +2223,22 @@ describe('utils', () => {
       'module.exports = context => { const sourceCode = context.getSourceCode(); sourceCode; foo; return {}; }': 2,
       'module.exports = context => { const x = 1, sc = context.getSourceCode(); sc; sc; sc; sourceCode; return {}; }': 4,
       'module.exports = context => { const sourceCode = context.getNotSourceCode(); return {}; }': 0,
+      'module.exports = context => { const sourceCode = context.sourceCode; sourceCode; foo; return {}; }': 2,
+      'module.exports = context => { const x = 1, sc = context.sourceCode; sc; sc; sc; sourceCode; return {}; }': 4,
+      'module.exports = context => { const { sourceCode } = context; sourceCode; return {}; }': 2,
+      'module.exports = context => { const { report, sourceCode: sc } = context; sc; sc; report; return {}; }': 3,
+      'module.exports = context => { const sourceCode = context.notSourceCode; sourceCode; return {}; }': 0,
+      'module.exports = context => { const sourceCode = context[sourceCode]; sourceCode; return {}; }': 0,
+      'module.exports = context => { const sourceCode = context.sourceCode(); sourceCode; return {}; }': 0,
+      'module.exports = context => { const sourceCode = context; sourceCode; return {}; }': 0,
+      'module.exports = context => { const { report: sourceCode } = context; sourceCode; return {}; }': 0,
+      'module.exports = context => { const { sourceCode: { text } } = context; text; return {}; }': 0,
+      'module.exports = context => { const { text } = context.sourceCode; text; return {}; }': 0,
+      'module.exports = context => { let sc = context.sourceCode; sc; return {}; }': 2,
+      'module.exports = context => { let sc = context.sourceCode; sc = foo; sc; return {}; }': 0,
+      'module.exports = context => { let { sourceCode } = context; sourceCode = foo; sourceCode; return {}; }': 0,
+      'module.exports = context => { let sc = context.getSourceCode(); sc = foo; sc; return {}; }': 0,
+      'module.exports = context => { var sc = context.sourceCode; var sc = foo; sc; return {}; }': 0,
     };
 
     Object.keys(CASES).forEach((testSource) => {

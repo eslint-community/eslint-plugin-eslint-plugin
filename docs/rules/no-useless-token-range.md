@@ -21,7 +21,7 @@ Examples of **incorrect** code for this rule:
 
 module.exports = {
   create(context) {
-    const sourceCode = context.getSourceCode();
+    const sourceCode = context.sourceCode;
 
     const rangeStart = sourceCode.getFirstToken(node).range[0];
     const rangeEnd = sourceCode.getLastToken(node).range[1];
@@ -36,7 +36,7 @@ Examples of **correct** code for this rule:
 
 module.exports = {
   create(context) {
-    const sourceCode = context.getSourceCode();
+    const sourceCode = context.sourceCode;
 
     const rangeStart = node.range[0];
     const rangeEnd = node.range[1];
@@ -46,7 +46,7 @@ module.exports = {
 
 ## Known Limitations
 
-- To ensure that your `SourceCode` instances can be detected, your rule must assign `context.getSourceCode()` to a variable somewhere.
+- To ensure that your `SourceCode` instances can be detected, your rule must assign `context.sourceCode` (or `context.getSourceCode()`) to a variable somewhere. Destructuring it from `context` also works.
 
 ## Further Reading
 
